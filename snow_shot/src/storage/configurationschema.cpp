@@ -861,6 +861,7 @@ constexpr SchemaAllowedValues kClipboardLimits = {kClipboardLimitNames,
                                                   std::size(kClipboardLimitNames)};
 
 constexpr SchemaEntryDescriptor kEntryDescriptors[] = {
+    {u"screenshot/enabled", booleanDefault(true), ConfigurationValueKind::Boolean},
     {u"rack/enabled", booleanDefault(true), ConfigurationValueKind::Boolean},
     {u"rack/auto_add_screenshots", booleanDefault(true), ConfigurationValueKind::Boolean},
     {u"rack/display_mode", stringDefault(u"hover"), ConfigurationValueKind::String, nullptr,

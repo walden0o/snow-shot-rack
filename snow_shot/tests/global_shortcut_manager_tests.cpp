@@ -1981,6 +1981,61 @@ void nativeRegistrationProbe() {
 }
 } // namespace
 
+void screenshotModuleReleasesAndRestoresNativeRegistrations() {
+    auto backend = std::make_unique<FakeBackend>();
+    auto* input = backend.get();
+    GlobalShortcutManager manager(std::move(backend), nullptr, [] { return false; });
+    manager.initialize();
+    clearAll(manager);
+    const shortcuts::ShortcutBindingList capture{QStringLiteral("Ctrl+Alt+F7")};
+    const shortcuts::ShortcutBindingList canvas{QStringLiteral("Ctrl+Alt+F6")};
+    const shortcuts::ShortcutBindingList rack{QStringLiteral("Ctrl+Alt+F5")};
+    require(manager.setShortcuts(GlobalShortcutAction::Screenshot, capture) &&
+                manager.setShortcuts(GlobalShortcutAction::GlobalCanvas, canvas) &&
+                manager.setShortcuts(GlobalShortcutAction::ToggleRack, rack),
+            "assign module fixture shortcuts");
+    QVector<GlobalShortcutAction> activated;
+    QObject::connect(&manager, &GlobalShortcutManager::activated, &manager,
+                     [&](GlobalShortcutAction action) { activated.append(action); });
+    auto& store = snow_shot::storage::ApplicationStorage::instance().configuration();
+    const QString key = QStringLiteral("screenshot/enabled");
+    const auto previous = store.value(key);
+    const int initialId = registrationId(*input, capture.first().portableText);
+    const int rackId = registrationId(*input, rack.first().portableText);
+    require(initialId != 0 && rackId != 0, "enabled screenshot module registers its shortcuts");
+
+    require(store.setValue(key, false), "disable screenshot module");
+    require(registrationId(*input, capture.first().portableText) == 0 &&
+                registrationId(*input, canvas.first().portableText) == 0,
+            "disabling the screenshot module releases its native registrations");
+    requireDisabled(manager, GlobalShortcutAction::Screenshot, capture);
+    require(registrationId(*input, rack.first().portableText) == rackId &&
+                manager.state(GlobalShortcutAction::ToggleRack).status ==
+                    GlobalShortcutStatus::Registered,
+            "other modules keep their native registrations");
+    input->handler(initialId);
+    require(activated.isEmpty(), "a released screenshot registration cannot activate");
+
+    manager.setGlobalCanvasActive(true);
+    require(registrationId(*input, canvas.first().portableText) != 0,
+            "an active canvas stays dismissible while the screenshot module is off");
+    manager.setGlobalCanvasActive(false);
+    require(registrationId(*input, canvas.first().portableText) == 0,
+            "closing the canvas releases its shortcut again");
+
+    require(store.setValue(key, true), "enable screenshot module");
+    const int restoredId = registrationId(*input, capture.first().portableText);
+    require(restoredId != 0 && registrationId(*input, canvas.first().portableText) != 0 &&
+                manager.state(GlobalShortcutAction::Screenshot).status ==
+                    GlobalShortcutStatus::Registered,
+            "re-enabling the screenshot module restores its native registrations");
+    input->handler(restoredId);
+    require(activated == QVector<GlobalShortcutAction>{GlobalShortcutAction::Screenshot},
+            "restored screenshot shortcut activates");
+    require(store.setValue(key, previous.isUndefined() ? QJsonValue(true) : previous),
+            "restore screenshot module");
+}
+
 int main(int argc, char** argv) {
     QCoreApplication application(argc, argv);
 #ifdef Q_OS_WIN
@@ -2043,6 +2098,7 @@ int main(int argc, char** argv) {
     focusedFullscreenTimerReleasesAndRestoresShortcuts(QStringLiteral("all_windows"));
     focusedFullscreenTimerReleasesAndRestoresShortcuts(QStringLiteral("game_windows"));
     disabledShortcutsReconcileEditsAvailabilityAndSuspension();
+    screenshotModuleReleasesAndRestoresNativeRegistrations();
     if (application.arguments().contains(QStringLiteral("--native-registration-smoke"))) {
         nativeRegistrationProbe();
     }

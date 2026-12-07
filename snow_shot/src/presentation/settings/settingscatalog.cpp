@@ -307,6 +307,35 @@ SettingsOptionDefinition rackOption(const char* value) {
     return {QString::fromLatin1(value), settingsText(value)};
 }
 
+QVector<SettingsItemDefinition> moduleItems() {
+    return {
+        {QStringLiteral("modules.screenshot"),
+         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Screenshot & annotation")),
+         settingsText(QT_TRANSLATE_NOOP(
+             "SettingsCatalog",
+             "When off, capture shortcuts, tray and toolbar capture actions do nothing")),
+         {},
+         QStringLiteral("screenshot/enabled"),
+         SettingsSwitchDefinition{SettingsSwitchBinding::ScreenshotModuleEnabled}},
+        {QStringLiteral("clipboard-history.enabled"),
+         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Clipboard history")),
+         settingsText(QT_TRANSLATE_NOOP(
+             "SettingsCatalog", "Keep copied text and images in memory for this session only, "
+                                "even while the Rack panel is off. Concealed content such as "
+                                "passwords is skipped")),
+         {},
+         QStringLiteral("clipboard_history/enabled"),
+         SettingsSwitchDefinition{SettingsSwitchBinding::ClipboardHistoryEnabled}},
+        {QStringLiteral("rack.enabled"),
+         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Rack panel")),
+         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog",
+                                        "Keep screenshots at the top edge of the screen")),
+         {},
+         QStringLiteral("rack/enabled"),
+         SettingsSwitchDefinition{SettingsSwitchBinding::RackEnabled}},
+    };
+}
+
 QVector<SettingsItemDefinition> rackItems() {
     SettingsSelectDefinition mode;
     mode.binding = SettingsSelectBinding::RackDisplayMode;
@@ -322,13 +351,6 @@ QVector<SettingsItemDefinition> rackItems() {
     limit.binding = SettingsSelectBinding::RackLimit;
     limit.options = {rackOption("12"), rackOption("24"), rackOption("48")};
     return {
-        {QStringLiteral("rack.enabled"),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Enable Rack")),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog",
-                                        "Keep screenshots at the top edge of the screen")),
-         {},
-         QStringLiteral("rack/enabled"),
-         SettingsSwitchDefinition{SettingsSwitchBinding::RackEnabled}},
         {QStringLiteral("rack.auto-add"),
          settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Add screenshots automatically")),
          settingsText(QT_TRANSLATE_NOOP(
@@ -357,14 +379,6 @@ QVector<SettingsItemDefinition> clipboardHistoryItems() {
     limit.binding = SettingsSelectBinding::ClipboardHistoryLimit;
     limit.options = {rackOption("20"), rackOption("50"), rackOption("100"), rackOption("200")};
     return {
-        {QStringLiteral("clipboard-history.enabled"),
-         settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Record clipboard history")),
-         settingsText(QT_TRANSLATE_NOOP(
-             "SettingsCatalog", "Keep copied text and images in memory for this session only. "
-                                "Concealed content such as passwords is skipped")),
-         {},
-         QStringLiteral("clipboard_history/enabled"),
-         SettingsSwitchDefinition{SettingsSwitchBinding::ClipboardHistoryEnabled}},
         {QStringLiteral("clipboard-history.limit"),
          settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "History size")),
          settingsText(QT_TRANSLATE_NOOP("SettingsCatalog",
@@ -4947,6 +4961,17 @@ constexpr CatalogItemFactory catalogPageDesktopToolsSectionFloatingToolbarItems[
 
 constexpr CatalogSectionRecord catalogPageDesktopToolsSections[] = {
     {
+        .id = u"modules",
+        .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Modules")),
+        .description = settingsText(
+            QT_TRANSLATE_NOOP("SettingsCatalog", "Turn each feature on or off independently")),
+        .reset = SettingsSectionReset::None,
+        .items = {},
+        .factory = moduleItems,
+        .layout = SettingsSectionItemLayout::VerticalList,
+        .collapsed = false,
+    },
+    {
         .id = u"rack",
         .title = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Rack")),
         .description =
@@ -6532,6 +6557,9 @@ QStringList SettingsCatalog::validationErrors() const {
                         std::get_if<SettingsSwitchDefinition>(&itemDefinition.payload)) {
                     QString expectedKey;
                     switch (switchDefinition->binding) {
+                    case SettingsSwitchBinding::ScreenshotModuleEnabled:
+                        expectedKey = QStringLiteral("screenshot/enabled");
+                        break;
                     case SettingsSwitchBinding::RackEnabled:
                         expectedKey = QStringLiteral("rack/enabled");
                         break;

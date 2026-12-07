@@ -4,6 +4,7 @@
 
 #include "snow_shot/diagnostics/diagnostics.h"
 #include "snow_shot/platform/focusedfullscreenwindow.h"
+#include "snow_shot/presentation/modulepolicy.h"
 #include "snow_shot/storage/applicationstorage.h"
 #include "snow_shot/storage/settingsadapters.h"
 
@@ -389,6 +390,7 @@ class GlobalShortcutManager::Impl {
             [this](const QString& key, const QJsonValue&) {
                 if (m_initialized &&
                     (key == QStringLiteral("extended_features/translation_page_enabled") ||
+                     key == QStringLiteral("screenshot/enabled") ||
                      key ==
                          QStringLiteral("global_shortcuts/disable_on_focused_fullscreen_window") ||
                      key == QStringLiteral("global_shortcuts/fullscreen_window_filter") ||
@@ -548,10 +550,22 @@ class GlobalShortcutManager::Impl {
 #endif
     }
 
+    // A disabled screenshot module releases its native registrations so other
+    // applications can use those key combinations. An active canvas stays dismissible.
+    bool moduleAllowsRegistration(GlobalShortcutAction action) const {
+        if (!isScreenshotModuleAction(action) ||
+            (action == GlobalShortcutAction::GlobalCanvas && m_globalCanvasActive))
+            return true;
+        return storage::ApplicationStorage::instance()
+            .configuration()
+            .value(QStringLiteral("screenshot/enabled"))
+            .toBool(true);
+    }
+
     bool registrationEligible(GlobalShortcutAction action) const {
         // Keep both gate controls usable so disablement can be undone from
         // the keyboard. An active canvas must also remain dismissible.
-        return actionAvailable(action) &&
+        return actionAvailable(action) && moduleAllowsRegistration(action) &&
                (controlsGlobalShortcutGates(action) ||
                 (m_globalShortcutsEnabled &&
                  (!m_fullscreenShortcutsSuppressed ||

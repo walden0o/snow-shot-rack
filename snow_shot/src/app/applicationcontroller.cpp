@@ -53,6 +53,7 @@
 #include "snow_shot/presentation/systemtraycontroller.h"
 #include "snow_shot/presentation/systemnotificationfeedback.h"
 #include "snow_shot/presentation/floatingtoolbarcontroller.h"
+#include "snow_shot/presentation/modulepolicy.h"
 #include "snow_shot/presentation/rackcontroller.h"
 #include "snow_shot/app/mcp/mcpruntimelifecycle.h"
 #include "snow_shot/app/mcp/mcpruntimegraph.h"
@@ -308,6 +309,10 @@ class ApplicationController::Impl {
                          [this](const presentation::GlobalMouseDragEvent& event) {
                              using Kind = presentation::GlobalMouseDragEvent::Kind;
                              if (event.kind == Kind::Begin) {
+                                 if (!moduleState().screenshot) {
+                                     globalMouseManager.cancelGesture(event.id);
+                                     return;
+                                 }
                                  const QPointer<ApplicationController> lifetime(&q);
                                  static_cast<void>(actionGate.beginGesture(
                                      [this, lifetime, id = event.id] {
@@ -594,6 +599,7 @@ class ApplicationController::Impl {
         applyRuntimeConfiguration(configuration.value(kTrayMiddleClickActionKey),
                                   kTrayMiddleClickActionKey);
         applyRuntimeConfiguration(configuration.value(kTrayMenuOptionsKey), kTrayMenuOptionsKey);
+        systemTray.setModuleState(moduleState());
         applyRuntimeConfiguration(configuration.value(kScreenshotDelaySecondsKey),
                                   kScreenshotDelaySecondsKey);
         applyRuntimeConfiguration(configuration.value(kFullscreenSuppressionKey),
@@ -1045,6 +1051,8 @@ class ApplicationController::Impl {
         graphPorts.groups = &groupManager;
         auto& sourcePorts = graphPorts.sources;
         sourcePorts.captureAllowed = [this] {
+            if (!moduleState().screenshot)
+                return QStringLiteral("capture_unavailable");
             if (applicationSuspended() || shuttingDown)
                 return QStringLiteral("busy");
 #ifdef Q_OS_MACOS
@@ -1233,6 +1241,11 @@ class ApplicationController::Impl {
                 return false;
             }
 #endif
+            if (!moduleState().screenshot) {
+                if (error)
+                    *error = QStringLiteral("screenshot_disabled");
+                return false;
+            }
             return controller->mcpBegin(options, error);
         };
         ports.cancel = [this, controller]() {
@@ -1261,6 +1274,10 @@ class ApplicationController::Impl {
             return controller->mcpPinArtifact(std::move(artifact), std::move(completion));
         };
         ports.direct = [this](const QJsonObject& params, auto completion) {
+            if (!moduleState().screenshot) {
+                completion(QImage(), QJsonObject(), QStringLiteral("screenshot_disabled"));
+                return true;
+            }
             return directCaptureController->mcpCapture(params, std::move(completion));
         };
         auto outcome = mcpGraph.start(std::move(graphPorts));
@@ -1302,7 +1319,8 @@ class ApplicationController::Impl {
                                                     QStringLiteral("rack"));
         });
         rack.start();
-        globalMouseManager.setCaptureAvailable(ensureScreenshotController()->captureAvailable());
+        static_cast<void>(ensureScreenshotController());
+        synchronizeGlobalMouseCapture();
         globalMouseManager.initialize();
         QObject::connect(&app, &QGuiApplication::applicationStateChanged, &globalMouseManager,
                          [this](Qt::ApplicationState state) {
@@ -1421,9 +1439,11 @@ class ApplicationController::Impl {
                                  ensureSelectedTextTranslationCoordinator().presentText(text);
                              });
 #endif
-            QObject::connect(screenshotController.get(),
-                             &ScreenshotController::captureAvailabilityChanged, &globalMouseManager,
-                             &presentation::GlobalMouseManager::setCaptureAvailable);
+            QObject::connect(
+                screenshotController.get(), &ScreenshotController::captureAvailabilityChanged,
+                &globalMouseManager, [this](bool available) {
+                    globalMouseManager.setCaptureAvailable(available && moduleState().screenshot);
+                });
             QObject::connect(screenshotController.get(),
                              &ScreenshotController::globalMouseCaptureEnded, &globalMouseManager,
                              &presentation::GlobalMouseManager::cancelGesture);
@@ -1431,7 +1451,25 @@ class ApplicationController::Impl {
         return screenshotController.get();
     }
 
+    [[nodiscard]] static presentation::ModuleState moduleState() {
+        const auto& config = storage::ApplicationStorage::instance().configuration();
+        return {config.value(QStringLiteral("screenshot/enabled")).toBool(true),
+                config.value(QStringLiteral("clipboard_history/enabled")).toBool(false),
+                config.value(QStringLiteral("rack/enabled")).toBool(true)};
+    }
+
+    // Unavailable capture keeps the native mouse hook from consuming gesture clicks.
+    void synchronizeGlobalMouseCapture() {
+        globalMouseManager.setCaptureAvailable(moduleState().screenshot && screenshotController &&
+                                               screenshotController->captureAvailable());
+    }
+
     void applyRuntimeConfiguration(const QJsonValue& value, const QString& key) {
+        if (key == u"screenshot/enabled" || key == u"rack/enabled" ||
+            key == u"clipboard_history/enabled")
+            systemTray.setModuleState(moduleState());
+        if (key == u"screenshot/enabled")
+            synchronizeGlobalMouseCapture();
         if (key == u"system/memory_optimization_policy" && memoryOptimization)
             memoryOptimization->synchronizePolicy();
         if (key == QStringLiteral("screen_recording/enable_microphone"))
@@ -1674,7 +1712,7 @@ class ApplicationController::Impl {
             {QStringLiteral("save-as-file"), Action::Save},
         };
         const auto action = selectionActions.constFind(id);
-        if (action == selectionActions.cend())
+        if (action == selectionActions.cend() || !moduleState().screenshot)
             return;
         static_cast<void>(actionGate.dispatch(
             [this, action = *action] {
@@ -1690,6 +1728,8 @@ class ApplicationController::Impl {
     void dispatchQuickAction(presentation::GlobalShortcutAction action,
                              QuickActionOrigin origin = QuickActionOrigin::Other) {
         runtime::RuntimeActivityTracker::shared().markActivity();
+        if (!presentation::moduleAllowsAction(moduleState(), action))
+            return;
         static_cast<void>(actionGate.dispatch(
             [this, action, origin] { dispatchAvailableQuickAction(action, origin); },
             [this, action] {

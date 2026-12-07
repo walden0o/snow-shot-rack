@@ -1228,10 +1228,6 @@
             <translation>辅助功能</translation>
         </message>
         <message>
-            <source>Account</source>
-            <translation>账号</translation>
-        </message>
-        <message>
             <source>Accuracy first</source>
             <translation>准确优先</translation>
         </message>
@@ -2448,10 +2444,6 @@
             <translation>启用 MCP 集成</translation>
         </message>
         <message>
-            <source>Enable Rack</source>
-            <translation>启用晾衣架</translation>
-        </message>
-        <message>
             <source>Enable annotation mode when opening for editing</source>
             <translation>打开编辑时启用标注模式</translation>
         </message>
@@ -2916,8 +2908,8 @@
             <translation>保留已关闭窗口以便恢复；禁用不会删除现有记录</translation>
         </message>
         <message>
-            <source>Keep copied text and images in memory for this session only. Concealed content such as passwords is skipped</source>
-            <translation>仅在本次会话的内存中保存复制的文本和图像。密码等隐藏内容会被跳过</translation>
+            <source>Keep copied text and images in memory for this session only, even while the Rack panel is off. Concealed content such as passwords is skipped</source>
+            <translation>仅在本次运行期间于内存中保留复制的文本和图像，晾衣架面板关闭时也会继续记录。密码等隐藏内容会被跳过</translation>
         </message>
         <message>
             <source>Keep group main buttons visible</source>
@@ -3140,10 +3132,6 @@
             <translation>中型 V6</translation>
         </message>
         <message>
-            <source>Membership, credits and transactions</source>
-            <translation>会员、余额和账号明细</translation>
-        </message>
-        <message>
             <source>Memory optimization policy</source>
             <translation>内存优化策略</translation>
         </message>
@@ -3170,6 +3158,10 @@
         <message>
             <source>Model type</source>
             <translation>模型类型</translation>
+        </message>
+        <message>
+            <source>Modules</source>
+            <translation>模块</translation>
         </message>
         <message>
             <source>Monitor capture</source>
@@ -3636,6 +3628,10 @@
             <translation>晾衣架容量</translation>
         </message>
         <message>
+            <source>Rack panel</source>
+            <translation>晾衣架面板</translation>
+        </message>
+        <message>
             <source>Rapidly drag a pinned window back and forth to show hidden pinned windows in the current group, or hide the other pinned windows when none are hidden</source>
             <translation>快速来回拖动固定到屏幕的窗口，以显示当前分组中已隐藏的固定到屏幕窗口；如果没有隐藏的窗口，则隐藏其他固定到屏幕窗口</translation>
         </message>
@@ -3682,10 +3678,6 @@
         <message>
             <source>Recognized text and language tools</source>
             <translation>识别文本与语言工具</translation>
-        </message>
-        <message>
-            <source>Record clipboard history</source>
-            <translation>记录剪贴板历史</translation>
         </message>
         <message>
             <source>Record screen</source>
@@ -4006,6 +3998,10 @@
         <message>
             <source>Screenshot</source>
             <translation>截图</translation>
+        </message>
+        <message>
+            <source>Screenshot &amp; annotation</source>
+            <translation>截图与标注</translation>
         </message>
         <message>
             <source>Screenshot API</source>
@@ -4880,6 +4876,10 @@
             <translation>托盘菜单皮肤位置</translation>
         </message>
         <message>
+            <source>Turn each feature on or off independently</source>
+            <translation>分别独立开启或关闭各项功能</translation>
+        </message>
+        <message>
             <source>Turn every global shortcut off or back on; this shortcut stays active while global shortcuts are disabled</source>
             <translation>关闭或重新开启所有全局快捷键；即使全局快捷键已被禁用，此快捷键仍然有效</translation>
         </message>
@@ -5014,6 +5014,10 @@
         <message>
             <source>WebP</source>
             <translation>WebP</translation>
+        </message>
+        <message>
+            <source>When off, capture shortcuts, tray and toolbar capture actions do nothing</source>
+            <translation>关闭后，截图快捷键、托盘与工具栏中的截图操作均不再生效</translation>
         </message>
         <message>
             <source>When pinning duplicate content</source>
