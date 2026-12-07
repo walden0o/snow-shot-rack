@@ -1441,7 +1441,10 @@ class ApplicationController::Impl {
 #endif
             QObject::connect(screenshotController.get(),
                              &ScreenshotController::captureAvailabilityChanged, &globalMouseManager,
-                             [this](bool) { synchronizeGlobalMouseCapture(); });
+                             [this](bool available) {
+                                 globalMouseManager.setCaptureAvailable(available &&
+                                                                        moduleState().screenshot);
+                             });
             QObject::connect(screenshotController.get(),
                              &ScreenshotController::globalMouseCaptureEnded, &globalMouseManager,
                              &presentation::GlobalMouseManager::cancelGesture);
