@@ -1051,6 +1051,8 @@ class ApplicationController::Impl {
         graphPorts.groups = &groupManager;
         auto& sourcePorts = graphPorts.sources;
         sourcePorts.captureAllowed = [this] {
+            if (!moduleState().screenshot)
+                return QStringLiteral("capture_unavailable");
             if (applicationSuspended() || shuttingDown)
                 return QStringLiteral("busy");
 #ifdef Q_OS_MACOS
@@ -1272,6 +1274,10 @@ class ApplicationController::Impl {
             return controller->mcpPinArtifact(std::move(artifact), std::move(completion));
         };
         ports.direct = [this](const QJsonObject& params, auto completion) {
+            if (!moduleState().screenshot) {
+                completion(QImage(), QJsonObject(), QStringLiteral("screenshot_disabled"));
+                return true;
+            }
             return directCaptureController->mcpCapture(params, std::move(completion));
         };
         auto outcome = mcpGraph.start(std::move(graphPorts));
