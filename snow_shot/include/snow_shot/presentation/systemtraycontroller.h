@@ -9,6 +9,7 @@
 #include <memory>
 
 #include "snow_shot/presentation/globalshortcuttypes.h"
+#include "snow_shot/presentation/modulepolicy.h"
 #include "snow_shot/platform/systemnotification.h"
 
 namespace snow_shot::presentation::settings {
@@ -63,6 +64,8 @@ class SystemTrayController final : public QObject {
     void setGlobalShortcuts(GlobalShortcutAction action,
                             const shortcuts::ShortcutBindingList& shortcuts);
     void setMenuOptions(const QStringList& options);
+    // Hides quick actions whose module is switched off without forgetting the requested menu.
+    void setModuleState(const ModuleState& modules);
     [[nodiscard]] QStringList menuOptions() const;
     void setQuickActionChecked(GlobalShortcutAction action, bool checked);
     void setFocusedFullscreenSuppressionActive(bool active);

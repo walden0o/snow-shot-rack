@@ -1228,10 +1228,6 @@
             <translation>Accessibility</translation>
         </message>
         <message>
-            <source>Account</source>
-            <translation>Account</translation>
-        </message>
-        <message>
             <source>Accuracy first</source>
             <translation>Accuracy first</translation>
         </message>
@@ -2448,10 +2444,6 @@
             <translation>Enable MCP integration</translation>
         </message>
         <message>
-            <source>Enable Rack</source>
-            <translation>Enable Rack</translation>
-        </message>
-        <message>
             <source>Enable annotation mode when opening for editing</source>
             <translation>Enable annotation mode when opening for editing</translation>
         </message>
@@ -2916,8 +2908,8 @@
             <translation>Keep closed windows available for restoration; disabling does not delete existing records</translation>
         </message>
         <message>
-            <source>Keep copied text and images in memory for this session only. Concealed content such as passwords is skipped</source>
-            <translation>Keep copied text and images in memory for this session only. Concealed content such as passwords is skipped</translation>
+            <source>Keep copied text and images in memory for this session only, even while the Rack panel is off. Concealed content such as passwords is skipped</source>
+            <translation>Keep copied text and images in memory for this session only, even while the Rack panel is off. Concealed content such as passwords is skipped</translation>
         </message>
         <message>
             <source>Keep group main buttons visible</source>
@@ -3140,10 +3132,6 @@
             <translation>Medium V6</translation>
         </message>
         <message>
-            <source>Membership, credits and transactions</source>
-            <translation>Membership, credits and transactions</translation>
-        </message>
-        <message>
             <source>Memory optimization policy</source>
             <translation>Memory optimization policy</translation>
         </message>
@@ -3170,6 +3158,10 @@
         <message>
             <source>Model type</source>
             <translation>Model type</translation>
+        </message>
+        <message>
+            <source>Modules</source>
+            <translation>Modules</translation>
         </message>
         <message>
             <source>Monitor capture</source>
@@ -3636,6 +3628,10 @@
             <translation>Rack capacity</translation>
         </message>
         <message>
+            <source>Rack panel</source>
+            <translation>Rack panel</translation>
+        </message>
+        <message>
             <source>Rapidly drag a pinned window back and forth to show hidden pinned windows in the current group, or hide the other pinned windows when none are hidden</source>
             <translation>Rapidly drag a pinned window back and forth to show hidden pinned windows in the current group, or hide the other pinned windows when none are hidden</translation>
         </message>
@@ -3682,10 +3678,6 @@
         <message>
             <source>Recognized text and language tools</source>
             <translation>Recognized text and language tools</translation>
-        </message>
-        <message>
-            <source>Record clipboard history</source>
-            <translation>Record clipboard history</translation>
         </message>
         <message>
             <source>Record screen</source>
@@ -4006,6 +3998,10 @@
         <message>
             <source>Screenshot</source>
             <translation>Screenshot</translation>
+        </message>
+        <message>
+            <source>Screenshot &amp; annotation</source>
+            <translation>Screenshot &amp; annotation</translation>
         </message>
         <message>
             <source>Screenshot API</source>
@@ -4880,6 +4876,10 @@
             <translation>Tray menu skin position</translation>
         </message>
         <message>
+            <source>Turn each feature on or off independently</source>
+            <translation>Turn each feature on or off independently</translation>
+        </message>
+        <message>
             <source>Turn every global shortcut off or back on; this shortcut stays active while global shortcuts are disabled</source>
             <translation>Turn every global shortcut off or back on; this shortcut stays active while global shortcuts are disabled</translation>
         </message>
@@ -5014,6 +5014,10 @@
         <message>
             <source>WebP</source>
             <translation>WebP</translation>
+        </message>
+        <message>
+            <source>When off, capture shortcuts, tray and toolbar capture actions do nothing</source>
+            <translation>When off, capture shortcuts, tray and toolbar capture actions do nothing</translation>
         </message>
         <message>
             <source>When pinning duplicate content</source>

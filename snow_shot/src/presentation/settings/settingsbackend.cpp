@@ -65,6 +65,8 @@ QString rackSelectKey(SettingsSelectBinding binding) {
 
 QString rackSwitchKey(SettingsSwitchBinding binding) {
     switch (binding) {
+    case SettingsSwitchBinding::ScreenshotModuleEnabled:
+        return QStringLiteral("screenshot/enabled");
     case SettingsSwitchBinding::RackEnabled:
         return QStringLiteral("rack/enabled");
     case SettingsSwitchBinding::RackAutoAddScreenshots:
@@ -1007,6 +1009,7 @@ bool BuiltInSettingsBackend::applySelectValue(SettingsSelectBinding binding,
 
 bool BuiltInSettingsBackend::switchValue(SettingsSwitchBinding binding) const {
     switch (binding) {
+    case SettingsSwitchBinding::ScreenshotModuleEnabled:
     case SettingsSwitchBinding::RackEnabled:
     case SettingsSwitchBinding::RackAutoAddScreenshots:
     case SettingsSwitchBinding::ClipboardHistoryEnabled:
@@ -1637,6 +1640,7 @@ bool BuiltInSettingsBackend::applySwitchValue(SettingsSwitchBinding binding, boo
     case SettingsSwitchBinding::McpEnabled:
     case SettingsSwitchBinding::AutoStartAtBoot:
     case SettingsSwitchBinding::LaunchAsAdministrator:
+    case SettingsSwitchBinding::ScreenshotModuleEnabled:
     case SettingsSwitchBinding::RackEnabled:
     case SettingsSwitchBinding::RackAutoAddScreenshots:
     case SettingsSwitchBinding::ClipboardHistoryEnabled:

@@ -133,6 +133,7 @@ struct SettingsSelectDefinition {
 };
 
 enum class SettingsSwitchBinding {
+    ScreenshotModuleEnabled,
     RackEnabled,
     RackAutoAddScreenshots,
     ClipboardHistoryEnabled,

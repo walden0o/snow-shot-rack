@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "snow_shot/presentation/rackcontroller.h"
 #include "snow_shot/platform/screenshotnative.h"
+#include "snow_shot/presentation/modulepolicy.h"
 #include "snow_shot/presentation/rackcontentmodel.h"
 #include "snow_shot/presentation/rackwindow.h"
 #include "snow_shot/storage/applicationstorage.h"
@@ -65,12 +66,17 @@ class RackController::Impl {
 
     void refreshConfiguration() {
         const auto& config = storage::ApplicationStorage::instance().configuration();
-        enabled = config.value(QStringLiteral("rack/enabled")).toBool();
+        ModuleState modules;
+        modules.rack = config.value(QStringLiteral("rack/enabled")).toBool();
+        modules.clipboardHistory =
+            config.value(QStringLiteral("clipboard_history/enabled")).toBool();
+        enabled = rackPanelVisible(modules);
         automatic = config.value(QStringLiteral("rack/auto_add_screenshots")).toBool();
         model.setLimit(configuredLimit(QStringLiteral("rack/limit"), 24));
         clipboardModel.setLimit(configuredLimit(QStringLiteral("clipboard_history/limit"), 50));
-        const bool recordClipboard =
-            config.value(QStringLiteral("clipboard_history/enabled")).toBool();
+        // Recording is owned by the controller, not the window, so it continues while the
+        // rack panel is hidden.
+        const bool recordClipboard = clipboardRecordingActive(modules);
         if (recordClipboard != clipboardEnabled) {
             clipboardEnabled = recordClipboard;
             // Session-only history: disabling discards everything that was recorded.

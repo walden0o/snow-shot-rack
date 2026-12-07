@@ -534,7 +534,7 @@ class SystemTrayController::Impl {
         separatorsBeforeGroup.clear();
         buildMenu();
         retranslateUi();
-        setMenuOptions(menuOptions);
+        setMenuOptions(requestedMenuOptions);
         return menu;
     }
 
@@ -787,6 +787,7 @@ class SystemTrayController::Impl {
     }
 
     void setMenuOptions(const QStringList& options) {
+        requestedMenuOptions = options;
         const QSet<QString> requested(options.cbegin(), options.cend());
         const QString mouseToggleId = QStringLiteral("quick.toggle-global-mouse");
         const bool mouseToggleWasVisible = menuOptions.contains(mouseToggleId);
@@ -798,7 +799,9 @@ class SystemTrayController::Impl {
                  groups.at(groupIndex).options) {
                 QAction* action = actions.value(option.id).data();
                 const bool visible =
-                    requested.contains(option.id)
+                    requested.contains(option.id) &&
+                    (option.kind != settings::SettingsTrayMenuOptionKind::QuickAction ||
+                     moduleAllowsAction(modules, option.shortcutAction))
 #if SNOW_SHOT_ENABLE_EXTENDED_FEATURES
                     && (option.shortcutAction != GlobalShortcutAction::TranslateSelectedText ||
                         snow_shot::storage::ExtendedFeaturesSettings().translationPageEnabled())
@@ -904,6 +907,8 @@ class SystemTrayController::Impl {
     QVector<QPointer<QAction>> separatorsBeforeGroup;
     TrayImageCache iconCache;
     QStringList menuOptions;
+    QStringList requestedMenuOptions;
+    ModuleState modules;
     QString iconSelection = QString::fromLatin1(DEFAULT_TRAY_ICON);
     QString customIconPath;
     QString darkIconSelection = QString::fromLatin1(DEFAULT_DARK_TRAY_ICON);
@@ -1121,6 +1126,11 @@ void SystemTrayController::setGlobalShortcuts(GlobalShortcutAction action,
 
 void SystemTrayController::setMenuOptions(const QStringList& options) {
     m_impl->setMenuOptions(options);
+}
+
+void SystemTrayController::setModuleState(const ModuleState& modules) {
+    m_impl->modules = modules;
+    m_impl->setMenuOptions(m_impl->requestedMenuOptions);
 }
 
 QStringList SystemTrayController::menuOptions() const {

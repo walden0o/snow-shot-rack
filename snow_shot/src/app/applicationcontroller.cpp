@@ -53,6 +53,7 @@
 #include "snow_shot/presentation/systemtraycontroller.h"
 #include "snow_shot/presentation/systemnotificationfeedback.h"
 #include "snow_shot/presentation/floatingtoolbarcontroller.h"
+#include "snow_shot/presentation/modulepolicy.h"
 #include "snow_shot/presentation/rackcontroller.h"
 #include "snow_shot/app/mcp/mcpruntimelifecycle.h"
 #include "snow_shot/app/mcp/mcpruntimegraph.h"
@@ -308,6 +309,10 @@ class ApplicationController::Impl {
                          [this](const presentation::GlobalMouseDragEvent& event) {
                              using Kind = presentation::GlobalMouseDragEvent::Kind;
                              if (event.kind == Kind::Begin) {
+                                 if (!moduleState().screenshot) {
+                                     globalMouseManager.cancelGesture(event.id);
+                                     return;
+                                 }
                                  const QPointer<ApplicationController> lifetime(&q);
                                  static_cast<void>(actionGate.beginGesture(
                                      [this, lifetime, id = event.id] {
@@ -594,6 +599,7 @@ class ApplicationController::Impl {
         applyRuntimeConfiguration(configuration.value(kTrayMiddleClickActionKey),
                                   kTrayMiddleClickActionKey);
         applyRuntimeConfiguration(configuration.value(kTrayMenuOptionsKey), kTrayMenuOptionsKey);
+        systemTray.setModuleState(moduleState());
         applyRuntimeConfiguration(configuration.value(kScreenshotDelaySecondsKey),
                                   kScreenshotDelaySecondsKey);
         applyRuntimeConfiguration(configuration.value(kFullscreenSuppressionKey),
@@ -1233,6 +1239,11 @@ class ApplicationController::Impl {
                 return false;
             }
 #endif
+            if (!moduleState().screenshot) {
+                if (error)
+                    *error = QStringLiteral("screenshot_disabled");
+                return false;
+            }
             return controller->mcpBegin(options, error);
         };
         ports.cancel = [this, controller]() {
@@ -1431,7 +1442,17 @@ class ApplicationController::Impl {
         return screenshotController.get();
     }
 
+    [[nodiscard]] static presentation::ModuleState moduleState() {
+        const auto& config = storage::ApplicationStorage::instance().configuration();
+        return {config.value(QStringLiteral("screenshot/enabled")).toBool(true),
+                config.value(QStringLiteral("clipboard_history/enabled")).toBool(false),
+                config.value(QStringLiteral("rack/enabled")).toBool(true)};
+    }
+
     void applyRuntimeConfiguration(const QJsonValue& value, const QString& key) {
+        if (key == u"screenshot/enabled" || key == u"rack/enabled" ||
+            key == u"clipboard_history/enabled")
+            systemTray.setModuleState(moduleState());
         if (key == u"system/memory_optimization_policy" && memoryOptimization)
             memoryOptimization->synchronizePolicy();
         if (key == QStringLiteral("screen_recording/enable_microphone"))
@@ -1674,7 +1695,7 @@ class ApplicationController::Impl {
             {QStringLiteral("save-as-file"), Action::Save},
         };
         const auto action = selectionActions.constFind(id);
-        if (action == selectionActions.cend())
+        if (action == selectionActions.cend() || !moduleState().screenshot)
             return;
         static_cast<void>(actionGate.dispatch(
             [this, action = *action] {
@@ -1690,6 +1711,8 @@ class ApplicationController::Impl {
     void dispatchQuickAction(presentation::GlobalShortcutAction action,
                              QuickActionOrigin origin = QuickActionOrigin::Other) {
         runtime::RuntimeActivityTracker::shared().markActivity();
+        if (!presentation::moduleAllowsAction(moduleState(), action))
+            return;
         static_cast<void>(actionGate.dispatch(
             [this, action, origin] { dispatchAvailableQuickAction(action, origin); },
             [this, action] {
