@@ -1319,7 +1319,8 @@ class ApplicationController::Impl {
                                                     QStringLiteral("rack"));
         });
         rack.start();
-        globalMouseManager.setCaptureAvailable(ensureScreenshotController()->captureAvailable());
+        static_cast<void>(ensureScreenshotController());
+        synchronizeGlobalMouseCapture();
         globalMouseManager.initialize();
         QObject::connect(&app, &QGuiApplication::applicationStateChanged, &globalMouseManager,
                          [this](Qt::ApplicationState state) {
@@ -1440,7 +1441,7 @@ class ApplicationController::Impl {
 #endif
             QObject::connect(screenshotController.get(),
                              &ScreenshotController::captureAvailabilityChanged, &globalMouseManager,
-                             &presentation::GlobalMouseManager::setCaptureAvailable);
+                             [this](bool) { synchronizeGlobalMouseCapture(); });
             QObject::connect(screenshotController.get(),
                              &ScreenshotController::globalMouseCaptureEnded, &globalMouseManager,
                              &presentation::GlobalMouseManager::cancelGesture);
@@ -1455,10 +1456,18 @@ class ApplicationController::Impl {
                 config.value(QStringLiteral("rack/enabled")).toBool(true)};
     }
 
+    // Unavailable capture keeps the native mouse hook from consuming gesture clicks.
+    void synchronizeGlobalMouseCapture() {
+        globalMouseManager.setCaptureAvailable(moduleState().screenshot && screenshotController &&
+                                               screenshotController->captureAvailable());
+    }
+
     void applyRuntimeConfiguration(const QJsonValue& value, const QString& key) {
         if (key == u"screenshot/enabled" || key == u"rack/enabled" ||
             key == u"clipboard_history/enabled")
             systemTray.setModuleState(moduleState());
+        if (key == u"screenshot/enabled")
+            synchronizeGlobalMouseCapture();
         if (key == u"system/memory_optimization_policy" && memoryOptimization)
             memoryOptimization->synchronizePolicy();
         if (key == QStringLiteral("screen_recording/enable_microphone"))
