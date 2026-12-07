@@ -1439,12 +1439,11 @@ class ApplicationController::Impl {
                                  ensureSelectedTextTranslationCoordinator().presentText(text);
                              });
 #endif
-            QObject::connect(screenshotController.get(),
-                             &ScreenshotController::captureAvailabilityChanged, &globalMouseManager,
-                             [this](bool available) {
-                                 globalMouseManager.setCaptureAvailable(available &&
-                                                                        moduleState().screenshot);
-                             });
+            QObject::connect(
+                screenshotController.get(), &ScreenshotController::captureAvailabilityChanged,
+                &globalMouseManager, [this](bool available) {
+                    globalMouseManager.setCaptureAvailable(available && moduleState().screenshot);
+                });
             QObject::connect(screenshotController.get(),
                              &ScreenshotController::globalMouseCaptureEnded, &globalMouseManager,
                              &presentation::GlobalMouseManager::cancelGesture);
